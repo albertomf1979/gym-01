@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitTrack">
+<title>FitTrack Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --orange: #FF5A1F;
+  --teal: #00C9A7;
+  --purple: #9B5DE5;
+  --amber: #FFC300;
+  --bg: #080810;
+  --surface: #10101c;
+  --surface2: #16162a;
+  --border: #1f1f38;
+  --text: #eeeaf4;
+  --muted: #7070a0;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{color:var(--text);font-family:'Syne',sans-serif}
+
+/* ── LAYOUT ── */
+#app{height:100vh;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;bottom:calc(60px + var(--safe-bottom));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;opacity:0;pointer-events:none;transition:opacity .25s}
+.view.active{opacity:1;pointer-events:all}
+.view::-webkit-scrollbar{display:none}
+
+/* ── NAV ── */
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:calc(60px + var(--safe-bottom));background:#0b0b18;border-top:1px solid var(--border);display:flex;padding-bottom:var(--safe-bottom)}
+.nav-btn{flex:1;background:none;border:none;color:var(--muted);font-family:'Syne',sans-serif;font-size:10px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-transform:uppercase;letter-spacing:1px;transition:color .2s}
+.nav-btn.active{color:var(--orange)}
+.nav-icon{font-size:19px}
+
+/* ── HEADER ── */
+.page-header{padding:52px 22px 16px}
+.page-header h1{font-family:'Bebas Neue',sans-serif;font-size:2.6rem;letter-spacing:3px;line-height:1}
+.page-header h1 em{color:var(--orange);font-style:normal}
+.page-header p{font-size:12px;color:var(--muted);margin-top:4px;letter-spacing:.3px}
+
+/* ── PROFILE CARD ── */
+.profile-card{margin:0 22px 18px;background:linear-gradient(135deg,#1a0a30 0%,#0a1a30 100%);border:1px solid #2a1a50;border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:16px}
+.profile-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--purple));display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.profile-info{flex:1}
+.profile-name{font-size:15px;font-weight:700}
+.profile-stats{font-size:12px;color:var(--muted);margin-top:3px}
+.profile-goal{display:flex;align-items:center;gap:6px;margin-top:8px}
+.goal-bar-wrap{flex:1;background:#1a1a30;border-radius:4px;height:6px;overflow:hidden}
+.goal-bar{height:100%;background:linear-gradient(90deg,var(--orange),var(--amber));border-radius:4px;transition:width .6s ease}
+.goal-pct{font-size:11px;color:var(--amber);font-weight:700;min-width:32px;text-align:right}
+
+/* ── STATS ROW ── */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 22px 18px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 10px;text-align:center}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:2rem;line-height:1}
+.stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* ── TIP ── */
+.tip{margin:0 22px 18px;background:var(--surface);border-left:3px solid var(--orange);border-radius:0 12px 12px 0;padding:11px 14px}
+.tip-title{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--orange);margin-bottom:3px}
+.tip-text{font-size:13px;color:#aaa;line-height:1.5}
+
+/* ── SECTION LABEL ── */
+.section-label{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:3px;color:var(--muted);padding:0 22px 10px}
+
+/* ── DAY CARDS ── */
+.day-card{margin:0 22px 12px;background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.day-card:active{transform:scale(.98)}
+.day-inner{padding:16px 18px;display:flex;align-items:center;gap:14px}
+.day-emoji{font-size:2rem}
+.day-info{flex:1}
+.day-name{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:2px}
+.day-muscle{font-size:12px;color:var(--muted);margin-top:2px}
+.day-right{text-align:right}
+.day-num{font-family:'Bebas Neue',sans-serif;font-size:2rem}
+.day-excount{font-size:10px;color:var(--muted)}
+.day-bar{height:3px}
+
+/* ── WORKOUT VIEW ── */
+.workout-header{padding:52px 22px 0}
+.back-btn{background:none;border:none;color:var(--muted);font-family:'Syne',sans-serif;font-size:13px;font-weight:600;cursor:pointer;padding:0 0 14px;display:flex;align-items:center;gap:6px}
+.workout-title{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;letter-spacing:3px;line-height:1}
+.workout-sub{font-size:12px;color:var(--muted);margin-top:4px;margin-bottom:18px}
+.exercises{padding:0 22px}
+
+/* ── EXERCISE CARD ── */
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.ex-illus{background:var(--surface2);padding:12px;display:flex;justify-content:center;cursor:pointer;border-bottom:1px solid var(--border);position:relative}
+.ex-illus svg{max-width:180px;height:100px}
+.ex-illus-label{position:absolute;bottom:6px;right:10px;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.ex-body{padding:14px 16px}
+.ex-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.ex-name{font-size:15px;font-weight:700;line-height:1.3;flex:1;margin-right:8px}
+.ex-tag{font-size:10px;color:var(--muted);background:var(--surface2);padding:3px 8px;border-radius:20px;white-space:nowrap;border:1px solid var(--border)}
+.ex-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ex-meta-item{font-size:12px;color:#888}
+.ex-meta-item b{color:var(--text)}
+
+/* ── WEIGHT BLOCK ── */
+.weight-block{background:var(--surface2);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.weight-block-title{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:10px}
+.weight-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.weight-label{font-size:12px;color:var(--muted);min-width:80px}
+.weight-val{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--teal)}
+.weight-unit{font-size:12px;color:var(--muted)}
+.weight-prog{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.prog-badge{font-size:11px;padding:3px 10px;border-radius:20px;border:1px solid;font-weight:600}
+.prog-badge.w1{border-color:#3a3a60;color:#6060a0;background:#16162a}
+.prog-badge.w4{border-color:var(--teal);color:var(--teal);background:#001a14}
+.prog-badge.w8{border-color:var(--amber);color:var(--amber);background:#1a1400}
+.prog-badge.w12{border-color:var(--orange);color:var(--orange);background:#1a0800}
+
+.input-row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.input-label{font-size:12px;color:var(--muted);min-width:80px}
+.weight-input{flex:1;background:#0a0a14;border:1px solid #2a2a4a;border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Syne',sans-serif;font-size:14px;font-weight:600;outline:none;transition:border-color .2s}
+.weight-input:focus{border-color:var(--orange)}
+.prev-note{font-size:11px;color:var(--teal);margin-top:5px}
+
+/* ── TECHNIQUE MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:24px 24px 0 0;padding:24px 22px;max-width:430px;width:100%;max-height:70vh;overflow-y:auto}
+.modal::-webkit-scrollbar{display:none}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:2px;margin-bottom:4px}
+.modal-muscle{font-size:12px;color:var(--muted);margin-bottom:16px}
+.modal-illus{background:var(--surface2);border-radius:14px;padding:16px;display:flex;justify-content:center;margin-bottom:16px}
+.modal-illus svg{max-width:240px;height:140px}
+.modal-steps{list-style:none}
+.modal-step{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+.step-num{width:24px;height:24px;border-radius:50%;background:var(--orange);color:white;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-text{font-size:13px;color:#ccc;line-height:1.5}
+.modal-close{width:100%;margin-top:20px;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+
+/* ── COMPLETE BTN ── */
+.complete-wrap{padding:8px 22px 20px}
+.complete-btn{width:100%;padding:18px;background:linear-gradient(135deg,var(--orange),#ff8c00);border:none;border-radius:16px;color:white;font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:4px;cursor:pointer;transition:opacity .2s,transform .1s;box-shadow:0 4px 24px rgba(255,90,31,.3)}
+.complete-btn:active{transform:scale(.98);opacity:.9}
+
+/* ── PROGRESS VIEW ── */
+.prog-view-content{padding:0 22px}
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:20px}
+.week-dot{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:700;text-transform:uppercase;transition:all .3s}
+.week-dot.done{background:var(--orange);color:white}
+.week-dot.training{background:var(--surface2);color:#444;border:1px dashed #2a2a4a}
+.week-dot.rest{background:var(--surface);color:#333}
+.week-dot.today{border:1.5px solid var(--orange);color:var(--orange);background:transparent}
+
+/* ── BODY WEIGHT TRACKER ── */
+.bw-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:16px}
+.bw-title{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:2px;margin-bottom:12px}
+.bw-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bw-input{flex:1;background:#0a0a14;border:1px solid #2a2a4a;border-radius:8px;padding:9px 12px;color:var(--text);font-family:'Syne',sans-serif;font-size:15px;font-weight:700;outline:none}
+.bw-btn{padding:9px 16px;background:var(--orange);border:none;border-radius:8px;color:white;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.bw-chart{display:flex;gap:6px;align-items:flex-end;height:60px;margin-top:4px}
+.bw-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bw-bar{width:100%;background:var(--orange);border-radius:4px 4px 0 0;min-height:4px;transition:height .4s}
+.bw-bar-val{font-size:9px;color:var(--muted)}
+
+.history-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px 16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.history-name{font-size:14px;font-weight:700}
+.history-date{font-size:12px;color:var(--muted);margin-top:2px}
+.history-check{font-family:'Bebas Neue',sans-serif;font-size:.95rem;color:var(--teal)}
+.empty{text-align:center;padding:44px 20px;color:#444}
+.empty-icon{font-size:3rem;margin-bottom:12px}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .3s ease both}
+.fd1{animation-delay:.04s}.fd2{animation-delay:.08s}.fd3{animation-delay:.12s}.fd4{animation-delay:.16s}.fd5{animation-delay:.2s}.fd6{animation-delay:.24s}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME VIEW -->
+  <div class="view active" id="view-home">
+    <div class="page-header fade-up">
+      <h1>FIT<em>TRACK</em> <span style="font-size:1.4rem;color:var(--muted)">PRO</span></h1>
+      <p>Pérdida de grasa · Tonificación · 47 años · 1,83m · 85kg</p>
+    </div>
+
+    <div class="profile-card fade-up fd1">
+      <div class="profile-avatar">🏋️</div>
+      <div class="profile-info">
+        <div class="profile-name">Mi Progreso de Peso</div>
+        <div class="profile-stats" id="profile-stats-text">Objetivo: 85 kg → 80 kg</div>
+        <div class="profile-goal">
+          <div class="goal-bar-wrap"><div class="goal-bar" id="goal-bar" style="width:0%"></div></div>
+          <div class="goal-pct" id="goal-pct">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats fd2" id="stats-row"></div>
+
+    <div class="tip fade-up fd3">
+      <div class="tip-title">💡 Tip para hoy</div>
+      <div class="tip-text" id="tip-text"></div>
+    </div>
+
+    <div class="section-label">PLAN SEMANAL</div>
+    <div id="day-list"></div>
+    <div style="height:12px"></div>
+  </div>
+
+  <!-- WORKOUT VIEW -->
+  <div class="view" id="view-workout">
+    <div class="workout-header">
+      <button class="back-btn" onclick="showView('home')">← Volver al plan</button>
+      <div class="workout-title" id="wv-title"></div>
+      <div class="workout-sub" id="wv-sub"></div>
+    </div>
+    <div class="exercises" id="ex-list"></div>
+    <div class="complete-wrap">
+      <button class="complete-btn" onclick="completeSession()">✓ SESIÓN COMPLETADA</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS VIEW -->
+  <div class="view" id="view-progress">
+    <div class="page-header fade-up">
+      <h1>PRO<em>GRESO</em></h1>
+      <p>Seguimiento semanal y peso corporal</p>
+    </div>
+    <div class="prog-view-content">
+      <div class="section-label">SEMANA ACTUAL</div>
+      <div class="week-strip" id="week-strip"></div>
+
+      <div class="bw-card fade-up">
+        <div class="bw-title">⚖️ REGISTRO DE PESO</div>
+        <div class="bw-row">
+          <input class="bw-input" id="bw-input" type="number" inputmode="decimal" placeholder="Ej: 84.5" step="0.1" min="50" max="200">
+          <button class="bw-btn" onclick="logBodyWeight()">+ Añadir</button>
+        </div>
+        <div class="bw-chart" id="bw-chart"></div>
+      </div>
+
+      <div class="section-label">HISTORIAL</div>
+      <div id="history-list"></div>
+      <div style="height:12px"></div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="showView('home')">
+      <span class="nav-icon">🏠</span>Plan
+    </button>
+    <button class="nav-btn" id="nav-progress" onclick="showView('progress')">
+      <span class="nav-icon">📊</span>Progreso
+    </button>
+  </nav>
+</div>
+
+<!-- TECHNIQUE MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-body">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-muscle" id="modal-muscle"></div>
+    <div class="modal-illus" id="modal-illus"></div>
+    <ul class="modal-steps" id="modal-steps"></ul>
+    <button class="modal-close" onclick="document.getElementById('modal-overlay').classList.remove('open')">Cerrar</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   SVG EXERCISE ILLUSTRATIONS
+   Stick-figure style, clear and readable
+═══════════════════════════════════════════════ */
+const SVG = {
+  // Press banca inclinado
+  e1: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- bench incline -->
+    <rect x="30" y="60" width="140" height="8" rx="3" fill="#2a2a4a"/>
+    <rect x="30" y="68" width="10" height="30" rx="3" fill="#2a2a4a"/>
+    <rect x="155" y="65" width="10" height="20" rx="3" fill="#2a2a4a" transform="rotate(-20,160,70)"/>
+    <!-- barbell -->
+    <rect x="50" y="36" width="100" height="6" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <circle cx="52" cy="39" r="8" fill="#FF5A1F" opacity=".5" stroke="#FF5A1F" stroke-width="1.5"/>
+    <circle cx="148" cy="39" r="8" fill="#FF5A1F" opacity=".5" stroke="#FF5A1F" stroke-width="1.5"/>
+    <!-- body lying inclined -->
+    <circle cx="155" cy="52" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="146" y1="58" x2="90" y2="70" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms pushing up -->
+    <line x1="110" y1="65" x2="95" y2="42" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="115" y1="65" x2="108" y2="42" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- legs -->
+    <line x1="90" y1="70" x2="75" y2="88" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="90" y1="70" x2="62" y2="85" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="100" y="105" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">PRESS INCLINADO</text>
+  </svg>`,
+
+  // Press militar
+  e2: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- seated figure -->
+    <rect x="80" y="65" width="40" height="8" rx="3" fill="#2a2a4a"/>
+    <rect x="85" y="73" width="10" height="22" rx="3" fill="#2a2a4a"/>
+    <rect x="105" y="73" width="10" height="22" rx="3" fill="#2a2a4a"/>
+    <!-- torso -->
+    <circle cx="100" cy="42" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="100" y1="51" x2="100" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms raised pressing dumbbells -->
+    <line x1="100" y1="58" x2="68" y2="48" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="68" y1="48" x2="62" y2="28" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="58" x2="132" y2="48" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="132" y1="48" x2="138" y2="28" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- dumbbells -->
+    <rect x="54" y="22" width="18" height="8" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <rect x="128" y="22" width="18" height="8" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <!-- arrows up -->
+    <line x1="63" y1="20" x2="63" y2="10" stroke="#FFC300" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <line x1="137" y1="20" x2="137" y2="10" stroke="#FFC300" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <text x="100" y="105" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">PRESS MILITAR</text>
+  </svg>`,
+
+  // Aperturas polea
+  e3: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- pulleys top left and right -->
+    <circle cx="25" cy="15" r="8" fill="#2a2a4a" stroke="#FF5A1F" stroke-width="1.5"/>
+    <circle cx="175" cy="15" r="8" fill="#2a2a4a" stroke="#FF5A1F" stroke-width="1.5"/>
+    <!-- cables -->
+    <line x1="25" y1="23" x2="80" y2="60" stroke="#FF5A1F" stroke-width="1.5" opacity=".7"/>
+    <line x1="175" y1="23" x2="120" y2="60" stroke="#FF5A1F" stroke-width="1.5" opacity=".7"/>
+    <!-- standing figure -->
+    <circle cx="100" cy="42" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="100" y1="51" x2="100" y2="78" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms wide holding cables -->
+    <line x1="100" y1="58" x2="80" y2="60" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="58" x2="120" y2="60" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- legs -->
+    <line x1="100" y1="78" x2="88" y2="98" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="78" x2="112" y2="98" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arrow showing movement -->
+    <path d="M85 60 Q100 75 115 60" stroke="#FFC300" stroke-width="1.5" fill="none" stroke-dasharray="3,2"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">APERTURAS POLEA</text>
+  </svg>`,
+
+  // Elevaciones laterales
+  e4: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- standing figure -->
+    <circle cx="100" cy="35" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="100" y1="44" x2="100" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms raised lateral -->
+    <line x1="100" y1="52" x2="62" y2="52" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="52" x2="138" y2="52" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- dumbbells -->
+    <rect x="46" y="47" width="18" height="8" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <rect x="136" y="47" width="18" height="8" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <!-- ghost arms low (starting pos) -->
+    <line x1="100" y1="52" x2="70" y2="68" stroke="#00C9A7" stroke-width="1.5" opacity=".3" stroke-linecap="round"/>
+    <line x1="100" y1="52" x2="130" y2="68" stroke="#00C9A7" stroke-width="1.5" opacity=".3" stroke-linecap="round"/>
+    <!-- arc arrows -->
+    <path d="M72 64 Q60 55 62 48" stroke="#FFC300" stroke-width="1.5" fill="none" stroke-dasharray="2,2"/>
+    <path d="M128 64 Q140 55 138 48" stroke="#FFC300" stroke-width="1.5" fill="none" stroke-dasharray="2,2"/>
+    <!-- legs -->
+    <line x1="100" y1="72" x2="88" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="72" x2="112" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">ELEVACIONES LATERALES</text>
+  </svg>`,
+
+  // Tríceps polea
+  e5: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="15" r="8" fill="#2a2a4a" stroke="#FF5A1F" stroke-width="1.5"/>
+    <line x1="100" y1="23" x2="100" y2="42" stroke="#FF5A1F" stroke-width="1.5"/>
+    <!-- bar attachment -->
+    <rect x="82" y="40" width="36" height="5" rx="2" fill="#FF5A1F" opacity=".8"/>
+    <!-- figure -->
+    <circle cx="100" cy="52" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="100" y1="61" x2="100" y2="85" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms down pressing -->
+    <line x1="100" y1="66" x2="88" y2="58" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="88" y1="58" x2="88" y2="78" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="66" x2="112" y2="58" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="112" y1="58" x2="112" y2="78" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- legs -->
+    <line x1="100" y1="85" x2="90" y2="100" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="85" x2="110" y2="100" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="100" y="110" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">TRÍCEPS POLEA</text>
+  </svg>`,
+
+  // Plancha
+  e6: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="20" y1="85" x2="180" y2="85" stroke="#2a2a4a" stroke-width="3"/>
+    <!-- body plank -->
+    <circle cx="155" cy="60" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="146" y1="65" x2="60" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- forearms on ground -->
+    <line x1="130" y1="70" x2="120" y2="84" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="90" y1="72" x2="80" y2="84" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- feet -->
+    <line x1="60" y1="72" x2="42" y2="80" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="60" y1="72" x2="48" y2="84" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- straight body line indicator -->
+    <line x1="40" y1="60" x2="165" y2="60" stroke="#FFC300" stroke-width="1" stroke-dasharray="4,3" opacity=".5"/>
+    <text x="100" y="100" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">PLANCHA ISOMÉTRICA</text>
+  </svg>`,
+
+  // Jalón al pecho
+  e7: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- machine top bar -->
+    <rect x="50" y="10" width="100" height="8" rx="3" fill="#2a2a4a"/>
+    <rect x="40" y="14" width="18" height="5" rx="2" fill="#FF5A1F" opacity=".7"/>
+    <rect x="142" y="14" width="18" height="5" rx="2" fill="#FF5A1F" opacity=".7"/>
+    <!-- cables -->
+    <line x1="48" y1="18" x2="78" y2="46" stroke="#FF5A1F" stroke-width="1.5" opacity=".7"/>
+    <line x1="152" y1="18" x2="122" y2="46" stroke="#FF5A1F" stroke-width="1.5" opacity=".7"/>
+    <!-- seated figure -->
+    <rect x="80" y="75" width="40" height="7" rx="3" fill="#2a2a4a"/>
+    <circle cx="100" cy="48" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="100" y1="57" x2="100" y2="76" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms up gripping bar -->
+    <line x1="100" y1="62" x2="78" y2="46" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="62" x2="122" y2="46" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- legs -->
+    <line x1="95" y1="76" x2="85" y2="98" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="105" y1="76" x2="115" y2="98" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arrow down -->
+    <path d="M100 46 L100 62" stroke="#FFC300" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">JALÓN POLEA ALTA</text>
+  </svg>`,
+
+  // Remo máquina
+  e8: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- machine -->
+    <rect x="30" y="55" width="55" height="8" rx="3" fill="#2a2a4a"/>
+    <rect x="30" y="38" width="10" height="25" rx="3" fill="#2a2a4a"/>
+    <rect x="42" y="58" width="20" height="5" rx="2" fill="#FF5A1F" opacity=".7"/>
+    <!-- cables -->
+    <line x1="62" y1="60" x2="96" y2="62" stroke="#FF5A1F" stroke-width="1.5" opacity=".7"/>
+    <!-- seated figure -->
+    <rect x="130" y="60" width="40" height="8" rx="3" fill="#2a2a4a"/>
+    <circle cx="152" cy="46" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="152" y1="55" x2="152" y2="68" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms pulling back -->
+    <line x1="152" y1="60" x2="120" y2="62" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="120" y1="62" x2="96" y2="62" stroke="#00C9A7" stroke-width="2" opacity=".5" stroke-linecap="round"/>
+    <!-- legs -->
+    <line x1="148" y1="68" x2="138" y2="88" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="156" y1="68" x2="164" y2="88" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arrow showing pull direction -->
+    <path d="M110 58 L125 58" stroke="#FFC300" stroke-width="1.5" marker-end="url(#arr)"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">REMO EN MÁQUINA</text>
+  </svg>`,
+
+  // Curl bíceps
+  e9: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- standing figure -->
+    <circle cx="100" cy="30" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="100" y1="39" x2="100" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- barbell -->
+    <rect x="60" y="68" width="80" height="5" rx="2" fill="#FF5A1F" opacity=".8"/>
+    <circle cx="62" cy="70" r="7" fill="#FF5A1F" opacity=".4" stroke="#FF5A1F" stroke-width="1.5"/>
+    <circle cx="138" cy="70" r="7" fill="#FF5A1F" opacity=".4" stroke="#FF5A1F" stroke-width="1.5"/>
+    <!-- arms down holding bar -->
+    <line x1="100" y1="50" x2="75" y2="70" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="50" x2="125" y2="70" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- ghost arms curled up -->
+    <line x1="100" y1="50" x2="72" y2="52" stroke="#00C9A7" stroke-width="1.5" opacity=".3" stroke-linecap="round"/>
+    <line x1="100" y1="50" x2="128" y2="52" stroke="#00C9A7" stroke-width="1.5" opacity=".3" stroke-linecap="round"/>
+    <!-- arc arrows -->
+    <path d="M76 68 Q65 58 70 50" stroke="#FFC300" stroke-width="1.5" fill="none" stroke-dasharray="2,2"/>
+    <path d="M124 68 Q135 58 130 50" stroke="#FFC300" stroke-width="1.5" fill="none" stroke-dasharray="2,2"/>
+    <!-- legs -->
+    <line x1="100" y1="72" x2="88" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="72" x2="112" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">CURL BÍCEPS</text>
+  </svg>`,
+
+  // Curl martillo
+  e10: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="30" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="100" y1="39" x2="100" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms with dumbbells (neutral grip) -->
+    <line x1="100" y1="50" x2="72" y2="55" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="72" y1="55" x2="70" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="50" x2="128" y2="55" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="128" y1="55" x2="130" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- dumbbells vertical grip -->
+    <rect x="64" y="72" width="8" height="16" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <rect x="126" y="72" width="8" height="16" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <!-- arrows up -->
+    <path d="M68 70 Q62 60 65 52" stroke="#FFC300" stroke-width="1.5" fill="none" stroke-dasharray="2,2"/>
+    <path d="M132 70 Q138 60 135 52" stroke="#FFC300" stroke-width="1.5" fill="none" stroke-dasharray="2,2"/>
+    <!-- legs -->
+    <line x1="100" y1="72" x2="88" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="72" x2="112" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">CURL MARTILLO</text>
+  </svg>`,
+
+  // HIIT bicicleta
+  e11: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- bike wheels -->
+    <circle cx="58" cy="78" r="22" fill="none" stroke="#2a2a4a" stroke-width="3"/>
+    <circle cx="142" cy="78" r="22" fill="none" stroke="#2a2a4a" stroke-width="3"/>
+    <circle cx="58" cy="78" r="4" fill="#FF5A1F" opacity=".7"/>
+    <circle cx="142" cy="78" r="4" fill="#FF5A1F" opacity=".7"/>
+    <!-- frame -->
+    <line x1="62" y1="78" x2="100" y2="55" stroke="#7070a0" stroke-width="2"/>
+    <line x1="100" y1="55" x2="138" y2="78" stroke="#7070a0" stroke-width="2"/>
+    <line x1="100" y1="55" x2="100" y2="78" stroke="#7070a0" stroke-width="2"/>
+    <line x1="100" y1="55" x2="85" y2="42" stroke="#7070a0" stroke-width="2"/>
+    <!-- rider -->
+    <circle cx="85" cy="34" r="8" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="85" y1="42" x2="85" y2="56" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="85" y1="56" x2="100" y2="55" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms on handlebars -->
+    <line x1="85" y1="48" x2="72" y2="46" stroke="#00C9A7" stroke-width="2" stroke-linecap="round"/>
+    <!-- pedaling legs -->
+    <line x1="85" y1="56" x2="95" y2="70" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="85" y1="56" x2="78" y2="68" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>
+    <!-- speed lines -->
+    <line x1="165" y1="35" x2="180" y2="35" stroke="#FFC300" stroke-width="1.5" opacity=".7"/>
+    <line x1="168" y1="42" x2="180" y2="42" stroke="#FFC300" stroke-width="1.5" opacity=".5"/>
+    <line x1="170" y1="49" x2="180" y2="49" stroke="#FFC300" stroke-width="1.5" opacity=".3"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">HIIT BICICLETA</text>
+  </svg>`,
+
+  // Sentadilla Smith
+  e12: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- smith machine rails -->
+    <line x1="30" y1="10" x2="30" y2="100" stroke="#2a2a4a" stroke-width="3"/>
+    <line x1="170" y1="10" x2="170" y2="100" stroke="#2a2a4a" stroke-width="3"/>
+    <!-- barbell on back -->
+    <rect x="35" y="50" width="130" height="6" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <circle cx="38" cy="53" r="9" fill="#FF5A1F" opacity=".4" stroke="#FF5A1F" stroke-width="1.5"/>
+    <circle cx="162" cy="53" r="9" fill="#FF5A1F" opacity=".4" stroke="#FF5A1F" stroke-width="1.5"/>
+    <!-- squat figure - bottom position -->
+    <circle cx="100" cy="36" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="100" y1="45" x2="100" y2="58" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms holding bar -->
+    <line x1="100" y1="50" x2="78" y2="53" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="50" x2="122" y2="53" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- thighs parallel to ground -->
+    <line x1="100" y1="58" x2="75" y2="68" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="58" x2="125" y2="68" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- lower legs -->
+    <line x1="75" y1="68" x2="72" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="125" y1="68" x2="128" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- depth indicator -->
+    <line x1="55" y1="68" x2="145" y2="68" stroke="#FFC300" stroke-width="1" stroke-dasharray="3,3" opacity=".5"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">SENTADILLA SMITH</text>
+  </svg>`,
+
+  // Prensa piernas
+  e13: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- machine seat -->
+    <rect x="20" y="65" width="50" height="10" rx="4" fill="#2a2a4a"/>
+    <rect x="20" y="75" width="15" height="20" rx="3" fill="#2a2a4a"/>
+    <!-- platform -->
+    <rect x="130" y="35" width="50" height="8" rx="3" fill="#2a2a4a"/>
+    <!-- weight plates -->
+    <rect x="145" y="22" width="8" height="15" rx="2" fill="#FF5A1F" opacity=".6"/>
+    <rect x="158" y="22" width="8" height="15" rx="2" fill="#FF5A1F" opacity=".4"/>
+    <!-- reclining figure -->
+    <circle cx="55" cy="52" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="55" y1="61" x2="55" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- legs pushing platform -->
+    <line x1="55" y1="68" x2="95" y2="55" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="55" y1="68" x2="92" y2="62" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="95" y1="55" x2="130" y2="42" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="92" y1="62" x2="130" y2="44" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arrow direction -->
+    <path d="M115 44 L130 40" stroke="#FFC300" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">PRENSA DE PIERNAS</text>
+  </svg>`,
+
+  // Hip thrust
+  e14: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- bench -->
+    <rect x="20" y="55" width="60" height="10" rx="4" fill="#2a2a4a"/>
+    <!-- barbell on hips -->
+    <rect x="60" y="52" width="80" height="6" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <circle cx="63" cy="55" r="9" fill="#FF5A1F" opacity=".4" stroke="#FF5A1F" stroke-width="1.5"/>
+    <circle cx="137" cy="55" r="9" fill="#FF5A1F" opacity=".4" stroke="#FF5A1F" stroke-width="1.5"/>
+    <!-- figure hip thrust up position -->
+    <circle cx="45" cy="40" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="45" y1="49" x2="50" y2="60" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- torso elevated horizontal -->
+    <line x1="50" y1="58" x2="100" y2="52" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- thighs -->
+    <line x1="100" y1="52" x2="118" y2="75" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="52" x2="108" y2="78" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- lower legs / feet flat -->
+    <line x1="118" y1="75" x2="115" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="108" y1="78" x2="105" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- hip up arrow -->
+    <line x1="80" y1="62" x2="80" y2="48" stroke="#FFC300" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">HIP THRUST</text>
+  </svg>`,
+
+  // Curl femoral
+  e15: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- machine bench -->
+    <rect x="25" y="38" width="150" height="10" rx="4" fill="#2a2a4a"/>
+    <rect x="155" y="48" width="15" height="20" rx="3" fill="#2a2a4a"/>
+    <!-- roller pad -->
+    <circle cx="158" cy="78" r="10" fill="#FF5A1F" opacity=".5" stroke="#FF5A1F" stroke-width="1.5"/>
+    <!-- prone figure -->
+    <circle cx="48" cy="30" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="57" y1="33" x2="130" y2="40" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- legs -->
+    <line x1="130" y1="40" x2="148" y2="48" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="148" y1="48" x2="152" y2="70" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- second leg showing curl -->
+    <line x1="130" y1="40" x2="150" y2="44" stroke="#00C9A7" stroke-width="2.5" opacity=".4" stroke-linecap="round"/>
+    <line x1="150" y1="44" x2="158" y2="68" stroke="#00C9A7" stroke-width="2.5" opacity=".4" stroke-linecap="round"/>
+    <!-- arc arrow -->
+    <path d="M152 72 Q162 62 160 50" stroke="#FFC300" stroke-width="1.5" fill="none" stroke-dasharray="2,2"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">CURL FEMORAL</text>
+  </svg>`,
+
+  // Extensiones cuádriceps
+  e16: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- machine -->
+    <rect x="130" y="20" width="50" height="10" rx="4" fill="#2a2a4a"/>
+    <rect x="155" y="30" width="15" height="45" rx="3" fill="#2a2a4a"/>
+    <!-- pad roller -->
+    <circle cx="155" cy="82" r="9" fill="#FF5A1F" opacity=".5" stroke="#FF5A1F" stroke-width="1.5"/>
+    <!-- seated figure -->
+    <rect x="60" y="52" width="60" height="10" rx="4" fill="#2a2a4a"/>
+    <circle cx="80" cy="36" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="80" y1="45" x2="80" y2="62" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- thigh horizontal -->
+    <line x1="80" y1="60" x2="120" y2="60" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- lower leg extended -->
+    <line x1="120" y1="60" x2="148" y2="78" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- ghost lower leg bent down -->
+    <line x1="120" y1="60" x2="122" y2="85" stroke="#00C9A7" stroke-width="1.5" opacity=".3" stroke-linecap="round"/>
+    <!-- arc arrow -->
+    <path d="M122 82 Q138 72 148 76" stroke="#FFC300" stroke-width="1.5" fill="none" stroke-dasharray="2,2"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">EXTENSIÓN CUÁDRICEPS</text>
+  </svg>`,
+
+  // Gemelos
+  e17: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- step platform -->
+    <rect x="60" y="80" width="80" height="12" rx="4" fill="#2a2a4a"/>
+    <!-- machine padded bar on shoulders -->
+    <rect x="55" y="30" width="90" height="8" rx="3" fill="#FF5A1F" opacity=".7"/>
+    <!-- standing figure on toes -->
+    <circle cx="100" cy="18" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="100" y1="27" x2="100" y2="50" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms holding pads -->
+    <line x1="100" y1="36" x2="72" y2="34" stroke="#00C9A7" stroke-width="2" stroke-linecap="round"/>
+    <line x1="100" y1="36" x2="128" y2="34" stroke="#00C9A7" stroke-width="2" stroke-linecap="round"/>
+    <!-- legs straight -->
+    <line x1="100" y1="50" x2="88" y2="78" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="50" x2="112" y2="78" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- feet on tiptoe -->
+    <line x1="88" y1="78" x2="84" y2="80" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="112" y1="78" x2="116" y2="80" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arrows up/down -->
+    <line x1="100" y1="55" x2="100" y2="44" stroke="#FFC300" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">ELEVACIÓN GEMELOS</text>
+  </svg>`,
+
+  // Peso muerto rumano
+  e18: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- barbell -->
+    <rect x="45" y="70" width="110" height="6" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <circle cx="48" cy="73" r="10" fill="#FF5A1F" opacity=".4" stroke="#FF5A1F" stroke-width="1.5"/>
+    <circle cx="152" cy="73" r="10" fill="#FF5A1F" opacity=".4" stroke="#FF5A1F" stroke-width="1.5"/>
+    <!-- hinge figure -->
+    <circle cx="100" cy="22" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <!-- torso angled forward -->
+    <line x1="100" y1="31" x2="100" y2="55" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="42" x2="78" y2="62" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms hanging straight down -->
+    <line x1="95" y1="40" x2="88" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="105" y1="40" x2="112" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- legs slight bend -->
+    <line x1="100" y1="55" x2="90" y2="90" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="55" x2="110" y2="90" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- hip hinge arrow -->
+    <path d="M100 42 Q115 45 118 55" stroke="#FFC300" stroke-width="1.5" fill="none" stroke-dasharray="2,2"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">PESO MUERTO RUMANO</text>
+  </svg>`,
+
+  // Fondos paralelas
+  e19: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- parallel bars -->
+    <rect x="30" y="42" width="60" height="6" rx="3" fill="#2a2a4a"/>
+    <rect x="110" y="42" width="60" height="6" rx="3" fill="#2a2a4a"/>
+    <rect x="30" y="48" width="8" height="40" rx="3" fill="#2a2a4a"/>
+    <rect x="162" y="48" width="8" height="40" rx="3" fill="#2a2a4a"/>
+    <!-- figure dipping -->
+    <circle cx="100" cy="28" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="100" y1="37" x2="100" y2="55" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms on bars -->
+    <line x1="100" y1="44" x2="68" y2="44" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="44" x2="132" y2="44" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- legs hanging slightly bent -->
+    <line x1="100" y1="55" x2="90" y2="80" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="90" y1="80" x2="88" y2="96" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="55" x2="110" y2="80" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="110" y1="80" x2="112" y2="96" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arrow down showing dip -->
+    <line x1="100" y1="40" x2="100" y2="55" stroke="#FFC300" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">FONDOS EN PARALELAS</text>
+  </svg>`,
+
+  // Zancadas
+  e20: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="100" cy="25" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="100" y1="34" x2="100" y2="58" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- front leg lunge -->
+    <line x1="100" y1="58" x2="130" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="130" y1="72" x2="145" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- back leg -->
+    <line x1="100" y1="58" x2="80" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="80" y1="72" x2="68" y2="95" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- dumbbells -->
+    <rect x="56" y="52" width="18" height="8" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <rect x="126" y="52" width="18" height="8" rx="3" fill="#FF5A1F" opacity=".8"/>
+    <!-- arms down sides -->
+    <line x1="100" y1="44" x2="70" y2="55" stroke="#00C9A7" stroke-width="2" stroke-linecap="round"/>
+    <line x1="100" y1="44" x2="130" y2="55" stroke="#00C9A7" stroke-width="2" stroke-linecap="round"/>
+    <!-- knee indicator -->
+    <circle cx="130" cy="72" r="4" fill="none" stroke="#FFC300" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">ZANCADAS</text>
+  </svg>`,
+
+  // Face pulls
+  e21: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- pulley on left -->
+    <rect x="15" y="10" width="20" height="80" rx="4" fill="#2a2a4a"/>
+    <circle cx="25" cy="48" r="8" fill="#1a1a2e" stroke="#FF5A1F" stroke-width="1.5"/>
+    <!-- rope/cable -->
+    <line x1="33" y1="46" x2="80" y2="52" stroke="#FF5A1F" stroke-width="2" opacity=".7"/>
+    <line x1="33" y1="50" x2="80" y2="56" stroke="#FF5A1F" stroke-width="2" opacity=".7"/>
+    <!-- standing figure pulling to face -->
+    <circle cx="120" cy="38" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="120" y1="47" x2="120" y2="75" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms pulling to face level -->
+    <line x1="120" y1="54" x2="100" y2="48" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="48" x2="80" y2="52" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="120" y1="54" x2="100" y2="52" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="100" y1="52" x2="80" y2="56" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- legs -->
+    <line x1="120" y1="75" x2="110" y2="97" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="120" y1="75" x2="130" y2="97" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- pull arrow -->
+    <path d="M90 50 L102 52" stroke="#FFC300" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <text x="110" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">FACE PULLS</text>
+  </svg>`,
+
+  // Caminata inclinada
+  e22: `<svg viewBox="0 0 200 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- treadmill belt inclined -->
+    <rect x="20" y="55" width="150" height="12" rx="4" fill="#2a2a4a" transform="rotate(-8,95,61)"/>
+    <rect x="16" y="52" width="10" height="22" rx="3" fill="#2a2a4a" transform="rotate(-8,21,63)"/>
+    <rect x="162" y="38" width="10" height="28" rx="3" fill="#2a2a4a"/>
+    <!-- handlebars -->
+    <rect x="150" y="28" width="25" height="5" rx="2" fill="#2a2a4a"/>
+    <!-- walking figure -->
+    <circle cx="110" cy="28" r="9" fill="none" stroke="#00C9A7" stroke-width="2.5"/>
+    <line x1="110" y1="37" x2="110" y2="58" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- stride legs -->
+    <line x1="110" y1="58" x2="124" y2="75" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="110" y1="58" x2="96" y2="72" stroke="#00C9A7" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- arms walking swing -->
+    <line x1="110" y1="44" x2="128" y2="50" stroke="#00C9A7" stroke-width="2" stroke-linecap="round"/>
+    <line x1="110" y1="44" x2="92" y2="54" stroke="#00C9A7" stroke-width="2" stroke-linecap="round"/>
+    <!-- incline arrow -->
+    <path d="M30 75 L70 60" stroke="#FFC300" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <!-- speed/incline indicators -->
+    <text x="38" y="90" fill="#FFC300" font-size="10" font-family="sans-serif" font-weight="bold">8%</text>
+    <text x="100" y="108" text-anchor="middle" fill="#7070a0" font-size="8" font-family="sans-serif">CAMINATA INCLINADA</text>
+  </svg>`
+};
+
+/* ═══════════════════════════════════════════════
+   EXERCISE TECHNIQUE GUIDE
+═══════════════════════════════════════════════ */
+const TECHNIQUE = {
+  e1: ["Agarra la barra un poco más ancha que los hombros.", "Baja la barra controlada hasta el pecho superior.", "Empuja explosivo manteniendo los codos a ~45°.", "No arquees excesivamente la espalda baja."],
+  e2: ["Siéntate erguido, mancuernas a altura de hombros.", "Presiona hacia arriba hasta casi extender los codos.", "Baja lento (2-3 segundos) para mayor tensión.", "No bloquees los codos en la parte alta."],
+  e3: ["De pie entre las poleas, agarra las manijas.", "Con codos ligeramente flexionados, junta las manos al frente.", "Siente el estiramiento del pecho en la apertura.", "Mantén el pecho alto durante todo el movimiento."],
+  e4: ["De pie, mancuernas a los costados con palmas hacia adentro.", "Eleva los brazos lateralmente hasta la altura del hombro.", "Pausa 1 segundo arriba, baja de forma controlada.", "Evita balancear el cuerpo para impulsar el peso."],
+  e5: ["Agarra la barra de polea con agarre prono.", "Mantén los codos pegados al cuerpo, no los muevas.", "Extiende completamente los codos hacia abajo.", "Vuelve lento a la posición inicial: controlado."],
+  e6: ["Apoya antebrazos y puntillas. Cuerpo en línea recta.", "Contrae abdomen, glúteos y muslos a la vez.", "Respira de forma continua. No aguantes el aire.", "Si es muy fácil, eleva un pie o añade peso."],
+  e7: ["Siéntate, rodillas bajo los apoyos. Agarre ancho.", "Tira la barra hacia el pecho alto, llevando codos abajo.", "Aprieta los dorsales al final del movimiento.", "Vuelve arriba de forma controlada, no brusca."],
+  e8: ["Siéntate erguido frente a la máquina.", "Tira los mangos hacia tu abdomen, codos pegados.", "Aprieta los omóplatos al final del recorrido.", "Extiende los brazos completamente antes de volver."],
+  e9: ["De pie, espalda recta. Agarre supino en la barra.", "Flexiona los codos llevando la barra hacia los hombros.", "Aprieta el bíceps en la parte alta 1 segundo.", "Baja de forma controlada en 3 segundos."],
+  e10: ["Igual que curl bíceps pero con agarre neutro (palmas enfrentadas).", "Trabaja más el braquial y parte externa del bíceps.", "Mantén los codos fijos al cuerpo en todo momento.", "Puedes alternar brazos para más control."],
+  e11: ["HIIT: 20 seg al máximo, 10 seg suave. 8 rondas.", "La resistencia debe ser alta para que 20 seg sea un desafío.", "Mantén la posición correcta aunque estés cansado.", "Cooldown: 3-5 min pedaleando suave al finalizar."],
+  e12: ["Coloca los pies ligeramente adelantados a la cadera.", "Baja hasta que los muslos estén paralelos al suelo.", "Mantén las rodillas alineadas con las puntas de los pies.", "Empuja desde los talones para subir."],
+  e13: ["Ajusta el asiento para que las rodillas no sobrepasen mucho los pies.", "Empuja la plataforma sin bloquear completamente las rodillas.", "Baja de forma lenta y controlada (3 segundos).", "No levantes la espalda baja del respaldo."],
+  e14: ["Apoya la parte alta de la espalda en el banco.", "Pies al ancho de cadera, rodillas flexionadas 90°.", "Eleva las caderas hasta que el cuerpo forme una línea recta.", "Aprieta los glúteos fuerte en la parte alta. Baja lento."],
+  e15: ["Tumbado boca abajo, ajusta el rodillo a nivel del talón.", "Flexiona las rodillas llevando los talones hacia los glúteos.", "Baja muy lento (3-4 seg): aquí está el trabajo real.", "No levantes las caderas del banco al subir."],
+  e16: ["Siéntate con la espalda apoyada. Rodillas a 90°.", "Extiende las piernas hasta casi bloquear las rodillas.", "Pausa 1 segundo arriba apretando el cuádriceps.", "Baja lento en 3 segundos. Rango completo."],
+  e17: ["De pie en el escalón, talones sobresaliendo.", "Baja los talones por debajo del nivel del escalón (estiramiento).", "Sube de puntillas lo más alto posible.", "Pausa 1 segundo arriba. Baja 3 segundos."],
+  e18: ["De pie, barra frente a ti. Espalda neutra.", "Empuja las caderas hacia atrás (hinge) bajando la barra por las piernas.", "Sientes el estiramiento en los isquios y glúteos.", "Vuelve arriba empujando caderas hacia delante."],
+  e19: ["Agarra las barras, cuerpo erguido. Codos ligeramente hacia atrás.", "Baja el cuerpo hasta que los codos lleguen a 90°.", "No te inclines demasiado adelante (activa más pecho).", "Empuja fuerte hacia arriba sin bloquear los codos."],
+  e20: ["Da un paso largo hacia adelante. Torso erguido.", "Baja la rodilla trasera casi hasta el suelo.", "La rodilla delantera no debe sobrepasar la punta del pie.", "Empuja desde el talón delantero para volver a la posición inicial."],
+  e21: ["Agarra las cuerdas de la polea alta con agarre neutro.", "Tira hacia tu cara separando las manos al final del recorrido.", "Los codos deben estar a la altura de los hombros.", "Contrae los romboides y trapecios medios al finalizar."],
+  e22: ["Inclinación: 8-12%. Velocidad: 5-6 km/h.", "Postura erguida, no te agarres demasiado a las barras.", "Braceo natural como al caminar normal.", "20 min continuos = quema de grasa en zona aeróbica."]
+};
+
+/* ═══════════════════════════════════════════════
+   TRAINING PLAN with personalized weights
+   Profile: 47 years, 1.83m, 85kg, intermediate
+   Goal: fat loss to 80kg + muscle tone
+   Weights are conservative but progressive
+═══════════════════════════════════════════════ */
+const PLAN = [
+  {
+    name:"Empuje + Core", muscle:"Pecho · Hombros · Tríceps · Core", color:"#FF5A1F", icon:"💪",
+    exercises:[
+      { id:"e1", name:"Press banca inclinado", sets:4, reps:"10-12", rest:"60s", muscle:"Pecho",
+        startKg:30, prog:[{label:"Sem 4",kg:32.5},{label:"Sem 8",kg:35},{label:"Sem 12",kg:37.5}] },
+      { id:"e2", name:"Press militar mancuernas", sets:3, reps:"10-12", rest:"60s", muscle:"Hombros",
+        startKg:12, prog:[{label:"Sem 4",kg:14},{label:"Sem 8",kg:16},{label:"Sem 12",kg:18}] },
+      { id:"e3", name:"Aperturas en polea alta", sets:3, reps:"12-15", rest:"45s", muscle:"Pecho",
+        startKg:10, prog:[{label:"Sem 4",kg:12},{label:"Sem 8",kg:14},{label:"Sem 12",kg:15}] },
+      { id:"e4", name:"Elevaciones laterales", sets:3, reps:"15", rest:"45s", muscle:"Hombros",
+        startKg:7, prog:[{label:"Sem 4",kg:8},{label:"Sem 8",kg:9},{label:"Sem 12",kg:10}] },
+      { id:"e5", name:"Tríceps en polea", sets:3, reps:"12-15", rest:"45s", muscle:"Tríceps",
+        startKg:15, prog:[{label:"Sem 4",kg:17.5},{label:"Sem 8",kg:20},{label:"Sem 12",kg:22.5}] },
+      { id:"e6", name:"Plancha + Rueda ab", sets:3, reps:"30s + 10 rep", rest:"45s", muscle:"Core",
+        startKg:0, prog:[{label:"Sem 4",kg:0},{label:"Sem 8",kg:0},{label:"Sem 12",kg:0}] },
+    ]
+  },
+  {
+    name:"Tirón + HIIT", muscle:"Espalda · Bíceps · Cardio", color:"#00C9A7", icon:"🏋️",
+    exercises:[
+      { id:"e7", name:"Jalón al pecho agarre ancho", sets:4, reps:"10-12", rest:"60s", muscle:"Espalda",
+        startKg:40, prog:[{label:"Sem 4",kg:45},{label:"Sem 8",kg:50},{label:"Sem 12",kg:55}] },
+      { id:"e8", name:"Remo en máquina", sets:4, reps:"10-12", rest:"60s", muscle:"Espalda",
+        startKg:35, prog:[{label:"Sem 4",kg:40},{label:"Sem 8",kg:45},{label:"Sem 12",kg:50}] },
+      { id:"e9", name:"Curl bíceps barra", sets:3, reps:"10-12", rest:"60s", muscle:"Bíceps",
+        startKg:22, prog:[{label:"Sem 4",kg:25},{label:"Sem 8",kg:27.5},{label:"Sem 12",kg:30}] },
+      { id:"e10", name:"Curl martillo mancuernas", sets:3, reps:"12", rest:"45s", muscle:"Bíceps",
+        startKg:12, prog:[{label:"Sem 4",kg:14},{label:"Sem 8",kg:16},{label:"Sem 12",kg:17}] },
+      { id:"e11", name:"HIIT bicicleta (20s/10s)", sets:8, reps:"rondas", rest:"—", muscle:"Cardio",
+        startKg:0, prog:[{label:"Sem 4",kg:0},{label:"Sem 8",kg:0},{label:"Sem 12",kg:0}] },
+    ]
+  },
+  {
+    name:"Piernas Fuerza", muscle:"Cuádriceps · Glúteos · Isquios · Gemelos", color:"#9B5DE5", icon:"🦵",
+    exercises:[
+      { id:"e12", name:"Sentadilla en Smith", sets:4, reps:"10-12", rest:"90s", muscle:"Cuádriceps",
+        startKg:40, prog:[{label:"Sem 4",kg:45},{label:"Sem 8",kg:50},{label:"Sem 12",kg:55}] },
+      { id:"e13", name:"Prensa de piernas", sets:3, reps:"12-15", rest:"75s", muscle:"Cuádriceps",
+        startKg:60, prog:[{label:"Sem 4",kg:70},{label:"Sem 8",kg:80},{label:"Sem 12",kg:90}] },
+      { id:"e14", name:"Hip thrust", sets:4, reps:"12-15", rest:"75s", muscle:"Glúteos",
+        startKg:40, prog:[{label:"Sem 4",kg:50},{label:"Sem 8",kg:60},{label:"Sem 12",kg:70}] },
+      { id:"e15", name:"Curl femoral tumbado", sets:3, reps:"12-15", rest:"60s", muscle:"Isquios",
+        startKg:25, prog:[{label:"Sem 4",kg:30},{label:"Sem 8",kg:35},{label:"Sem 12",kg:37.5}] },
+      { id:"e16", name:"Extensiones de cuádriceps", sets:3, reps:"15", rest:"45s", muscle:"Cuádriceps",
+        startKg:30, prog:[{label:"Sem 4",kg:35},{label:"Sem 8",kg:40},{label:"Sem 12",kg:42.5}] },
+      { id:"e17", name:"Gemelos en máquina", sets:4, reps:"15-20", rest:"45s", muscle:"Gemelos",
+        startKg:40, prog:[{label:"Sem 4",kg:45},{label:"Sem 8",kg:50},{label:"Sem 12",kg:55}] },
+    ]
+  },
+  {
+    name:"Full Body + Cardio", muscle:"Cuerpo completo · Resistencia", color:"#FFC300", icon:"🔥",
+    exercises:[
+      { id:"e18", name:"Peso muerto rumano", sets:4, reps:"10-12", rest:"90s", muscle:"Espalda/Glúteos",
+        startKg:40, prog:[{label:"Sem 4",kg:45},{label:"Sem 8",kg:50},{label:"Sem 12",kg:55}] },
+      { id:"e19", name:"Fondos en paralelas", sets:3, reps:"10-12", rest:"60s", muscle:"Pecho/Tríceps",
+        startKg:0, prog:[{label:"Sem 4",kg:0},{label:"Sem 8",kg:5},{label:"Sem 12",kg:10}] },
+      { id:"e20", name:"Zancadas con mancuernas", sets:3, reps:"10 c/lado", rest:"60s", muscle:"Piernas",
+        startKg:14, prog:[{label:"Sem 4",kg:16},{label:"Sem 8",kg:18},{label:"Sem 12",kg:20}] },
+      { id:"e21", name:"Face pulls en polea", sets:3, reps:"15", rest:"45s", muscle:"Hombros post.",
+        startKg:12, prog:[{label:"Sem 4",kg:14},{label:"Sem 8",kg:16},{label:"Sem 12",kg:17}] },
+      { id:"e22", name:"Caminata inclinada (8%)", sets:1, reps:"20 min", rest:"—", muscle:"Cardio",
+        startKg:0, prog:[{label:"Sem 4",kg:0},{label:"Sem 8",kg:0},{label:"Sem 12",kg:0}] },
+    ]
+  }
+];
+
+const TIPS_47 = [
+  "A los 47 años el calentamiento es clave: 8-10 min antes de empezar. Tu tejido conectivo lo agradecerá.",
+  "Con testosterona naturalmente más baja, dormir 8h acelera la pérdida de grasa y mantiene el músculo.",
+  "Aplica sobrecarga progresiva: sube 2,5kg cuando domines las reps máximas con buena técnica.",
+  "La proteína es tu mejor aliada: apunta a 160g/día (2g por kg de peso) para retener músculo mientras pierdes grasa.",
+  "A partir de los 45, las articulaciones necesitan más tiempo: no saltes pasos en el calentamiento.",
+  "Con 5kg para perder (85→80kg), a 0,5kg/sem llegarás al objetivo en unas 10 semanas de déficit.",
+  "El HIIT del día 2 es especialmente efectivo para tu perfil hormonal. Dalo todo en los 20 segundos."
+];
+
+const DAYS_ES = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+
+let activeDay = 0;
+let sessionWeights = {};
+
+/* ═══ STORAGE ═══ */
+function getData(){
+  try{return JSON.parse(localStorage.getItem('fittrackpro')||'{"logs":[],"weights":{},"bodyWeights":[]}');}
+  catch{return{logs:[],weights:{},bodyWeights:[]};}
+}
+function save(d){try{localStorage.setItem('fittrackpro',JSON.stringify(d));}catch{}}
+
+/* ═══ VIEWS ═══ */
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  const nb=document.getElementById('nav-'+name);
+  if(nb)nb.classList.add('active');
+  if(name==='home')renderHome();
+  if(name==='progress')renderProgress();
+  document.getElementById('view-'+name).scrollTop=0;
+}
+
+/* ═══ HOME ═══ */
+function renderHome(){
+  const data=getData();
+  const today=new Date();
+  const weekStart=new Date(today);weekStart.setDate(today.getDate()-today.getDay());
+  const wk=weekStart.toISOString().slice(0,10);
+  const thisWeek=data.logs.filter(l=>l.weekKey===wk).length;
+  const total=data.logs.length;
+
+  // Goal progress (85 → 80kg)
+  const bws=data.bodyWeights||[];
+  const latestBW=bws.length?bws[bws.length-1].val:85;
+  const startGoal=85,endGoal=80;
+  const progress=Math.min(100,Math.max(0,Math.round((startGoal-latestBW)/(startGoal-endGoal)*100)));
+  document.getElementById('goal-bar').style.width=progress+'%';
+  document.getElementById('goal-pct').textContent=progress+'%';
+  document.getElementById('profile-stats-text').textContent=`Peso actual: ${latestBW} kg → Meta: ${endGoal} kg`;
+
+  document.getElementById('stats-row').innerHTML=`
+    <div class="stat fade-up fd1"><div class="stat-num" style="color:#FF5A1F">${total}</div><div class="stat-label">Sesiones</div></div>
+    <div class="stat fade-up fd2"><div class="stat-num" style="color:#00C9A7">${thisWeek}</div><div class="stat-label">Esta semana</div></div>
+    <div class="stat fade-up fd3"><div class="stat-num" style="color:#9B5DE5">${Math.round(thisWeek/4*100)}%</div><div class="stat-label">Adherencia</div></div>
+  `;
+
+  document.getElementById('tip-text').textContent=TIPS_47[today.getDay()%TIPS_47.length];
+
+  document.getElementById('day-list').innerHTML=PLAN.map((day,i)=>`
+    <div class="day-card fade-up fd${i+1}" onclick="openWorkout(${i})">
+      <div class="day-inner">
+        <div class="day-emoji">${day.icon}</div>
+        <div class="day-info">
+          <div class="day-name">${day.name}</div>
+          <div class="day-muscle">${day.muscle}</div>
+        </div>
+        <div class="day-right">
+          <div class="day-num" style="color:${day.color}">D${i+1}</div>
+          <div class="day-excount">${day.exercises.length} ejercicios</div>
+        </div>
+      </div>
+      <div class="day-bar" style="background:${day.color}"></div>
+    </div>
+  `).join('');
+}
+
+/* ═══ WORKOUT ═══ */
+function openWorkout(idx){
+  activeDay=idx;
+  sessionWeights={};
+  const day=PLAN[idx];
+  const data=getData();
+
+  document.getElementById('wv-title').textContent=day.name;
+  document.getElementById('wv-title').style.color=day.color;
+  document.getElementById('wv-sub').textContent=`${day.muscle} · ${day.exercises.length} ejercicios`;
+
+  document.getElementById('ex-list').innerHTML=day.exercises.map(ex=>{
+    const prevKg=data.weights[ex.id]||'';
+    const isBodyweight=ex.startKg===0 && ex.id!=='e11' && ex.id!=='e22' && ex.id!=='e6';
+    const showWeight=ex.startKg>0||isBodyweight;
+    return `
+    <div class="ex-card fade-up">
+      <div class="ex-illus" onclick="showTechnique('${ex.id}','${ex.name}','${ex.muscle}')">
+        ${SVG[ex.id]||''}
+        <div class="ex-illus-label">👆 Ver técnica</div>
+      </div>
+      <div class="ex-body">
+        <div class="ex-top">
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-tag">${ex.muscle}</div>
+        </div>
+        <div class="ex-meta">
+          <div class="ex-meta-item">Series: <b>${ex.sets}</b></div>
+          <div class="ex-meta-item">Reps: <b>${ex.reps}</b></div>
+          <div class="ex-meta-item">Descanso: <b>${ex.rest}</b></div>
+        </div>
+        <div class="weight-block">
+          <div class="weight-block-title">📈 Pesos recomendados</div>
+          <div class="weight-row">
+            <span class="weight-label">Inicio:</span>
+            <span class="weight-val">${ex.startKg>0?ex.startKg:'PC'}</span>
+            <span class="weight-unit">${ex.startKg>0?'kg':ex.id==='e11'||ex.id==='e22'||ex.id==='e6'?'—':'peso corp.'}</span>
+          </div>
+          <div class="weight-prog">
+            ${ex.prog.map((p,pi)=>`<span class="prog-badge ${['w4','w8','w12'][pi]}">${p.label}: ${p.kg>0?p.kg+'kg':ex.id==='e19'&&pi>0?'+'+((pi)*5)+'kg':'—'}</span>`).join('')}
+          </div>
+          <div class="input-row">
+            <div class="input-label">Hoy usé:</div>
+            <input class="weight-input" type="text" inputmode="decimal"
+              placeholder="${prevKg?'Anterior: '+prevKg:'Ej: '+ex.startKg+' kg'}"
+              oninput="sessionWeights['${ex.id}']=this.value">
+          </div>
+          ${prevKg?`<div class="prev-note">✓ Última sesión: ${prevKg}</div>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  showView('workout');
+}
+
+function completeSession(){
+  const data=getData();
+  const today=new Date();
+  const weekStart=new Date(today);weekStart.setDate(today.getDate()-today.getDay());
+  Object.assign(data.weights,sessionWeights);
+  data.logs.unshift({day:activeDay,dayName:PLAN[activeDay].name,date:today.toLocaleDateString('es-ES'),weekKey:weekStart.toISOString().slice(0,10)});
+  save(data);
+  sessionWeights={};
+  showView('home');
+}
+
+/* ═══ TECHNIQUE MODAL ═══ */
+function showTechnique(id,name,muscle){
+  document.getElementById('modal-title').textContent=name;
+  document.getElementById('modal-muscle').textContent=muscle;
+  document.getElementById('modal-illus').innerHTML=SVG[id]||'';
+  document.getElementById('modal-illus').querySelector('svg').style.maxWidth='240px';
+  document.getElementById('modal-illus').querySelector('svg').style.height='140px';
+  const steps=TECHNIQUE[id]||[];
+  document.getElementById('modal-steps').innerHTML=steps.map((s,i)=>`
+    <li class="modal-step">
+      <div class="step-num">${i+1}</div>
+      <div class="step-text">${s}</div>
+    </li>`).join('');
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e){
+  if(e.target===document.getElementById('modal-overlay'))
+    document.getElementById('modal-overlay').classList.remove('open');
+}
+
+/* ═══ PROGRESS ═══ */
+function logBodyWeight(){
+  const val=parseFloat(document.getElementById('bw-input').value);
+  if(!val||val<40||val>200)return;
+  const data=getData();
+  if(!data.bodyWeights)data.bodyWeights=[];
+  data.bodyWeights.push({val,date:new Date().toLocaleDateString('es-ES')});
+  if(data.bodyWeights.length>12)data.bodyWeights=data.bodyWeights.slice(-12);
+  save(data);
+  document.getElementById('bw-input').value='';
+  renderProgress();
+  renderHome();
+}
+
+function renderProgress(){
+  const data=getData();
+  const today=new Date();
+
+  // Week strip
+  document.getElementById('week-strip').innerHTML=DAYS_ES.map((d,i)=>{
+    const isToday=i===today.getDay();
+    let cls='week-dot rest';
+    if(isToday)cls='week-dot today';
+    else if([1,2,4,6].includes(i))cls='week-dot training';
+    return`<div class="${cls}">${d}</div>`;
+  }).join('');
+
+  // Body weight chart
+  const bws=data.bodyWeights||[];
+  const chart=document.getElementById('bw-chart');
+  if(bws.length===0){
+    chart.innerHTML='<div style="color:var(--muted);font-size:12px;padding:8px">Añade tu peso para ver la evolución</div>';
+  } else {
+    const maxVal=Math.max(...bws.map(b=>b.val));
+    const minVal=Math.min(...bws.map(b=>b.val));
+    const range=maxVal-minVal||1;
+    chart.innerHTML=bws.slice(-8).map(b=>`
+      <div class="bw-bar-wrap">
+        <div class="bw-bar" style="height:${Math.max(8,((b.val-minVal)/range)*50+8)}px"></div>
+        <div class="bw-bar-val">${b.val}</div>
+      </div>`).join('');
+  }
+
+  // History
+  const list=document.getElementById('history-list');
+  if(data.logs.length===0){
+    list.innerHTML=`<div class="empty"><div class="empty-icon">📋</div><div style="font-size:14px">Completa tu primera sesión<br>para ver el historial aquí</div></div>`;
+  } else {
+    list.innerHTML=data.logs.slice(0,20).map(log=>`
+      <div class="history-item fade-up">
+        <div>
+          <div class="history-name">${PLAN[log.day]?.icon||'🏋️'} ${log.dayName}</div>
+          <div class="history-date">${log.date}</div>
+        </div>
+        <div class="history-check">✓ COMPLETADO</div>
+      </div>`).join('');
+  }
+}
+
+/* ═══ INIT ═══ */
+renderHome();
+</script>
+</body>
+</html>
